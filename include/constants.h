@@ -39,7 +39,7 @@ struct Matrices_t
 		,	mu_tilda_data{dofs * dofs}
 		,	psi_1_data{dofs}
 		,	psi_0_data{dofs}
-		{
+	{
 
 		if(
 			R_data.get_ptr() == nullptr || 
@@ -55,7 +55,6 @@ struct Matrices_t
 			std::printf("Const_storage.h->Matrix_storage_t: error nullptr! \n");
 			exit(-1);
 		}
-
 		char name_file_R[256];
 		std::sprintf(name_file_R, "data/WENO_reconstruction_data/matrix_R/matrix_R[degree=%d].dat", static_cast<int>(degree));
 		reading_file(name_file_R, R_data.get_ptr(), R_data.get_size());
@@ -219,14 +218,51 @@ public:
 	{}
 
 	WENO_kernels_storage_t(const std::size_t dofs, const std::size_t eqs, const Cells_amount_t inner_cells_amount, const std::size_t cv_ghost_cells) 
-		:	R_mult_u_kernel{dofs, eqs, dofs, dofs, (inner_cells_amount.y + 2 * cv_ghost_cells) * eqs, eqs, 1.0, 0.0}
-		,	R_mult_w_x_kernel{dofs, dofs * eqs, dofs, dofs, dofs * eqs, dofs * eqs, 1.0, 0.0}
+		//:	R_mult_u_kernel{dofs, eqs, dofs, dofs, (inner_cells_amount.y + 2 * cv_ghost_cells) * eqs, eqs, 1.0, 0.0}
+		//,	R_mult_w_x_kernel{dofs, dofs * eqs, dofs, dofs, dofs * eqs, dofs * eqs, 1.0, 0.0}
+		:	R_mult_u_kernel{
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = dofs,
+					.ld_dim = dofs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = eqs,
+					.ld_dim = (inner_cells_amount.y + 2 * cv_ghost_cells) * eqs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = eqs,
+					.ld_dim = eqs
+				},
+				1.0,
+                0.0
+			}
+		,	R_mult_w_x_kernel{
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = dofs,
+					.ld_dim = dofs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = dofs * eqs,
+					.ld_dim = dofs * eqs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = dofs * eqs,
+					.ld_dim = dofs * eqs
+				},
+				1.0,
+                0.0
+			}
 		{}
 
 	Mkl_jit_sample R_mult_u_kernel{};
 	Mkl_jit_sample R_mult_w_x_kernel{};
 };
-
 
 struct LST_kernels_storage_t
 {
@@ -234,9 +270,66 @@ struct LST_kernels_storage_t
 	{}
 
 	LST_kernels_storage_t(const std::size_t dofs, const std::size_t eqs) 
-		:	kappa_mult_f_xi_kernel{dofs, eqs, dofs, dofs, dofs * eqs, dofs * eqs, 1.0, 0.0}
-		,	kappa_mult_f_eta_kernel{dofs, eqs, dofs, dofs, eqs, eqs, 1.0, 0.0}
-		,	mu_mult_s_kernel{dofs, eqs, dofs, dofs, eqs, eqs, 1.0, 0.0}
+		//:	kappa_mult_f_xi_kernel{dofs, eqs, dofs, dofs, dofs * eqs, dofs * eqs, 1.0, 0.0}
+		//,	kappa_mult_f_eta_kernel{dofs, eqs, dofs, dofs, eqs, eqs, 1.0, 0.0}
+		//,	mu_mult_s_kernel{dofs, eqs, dofs, dofs, eqs, eqs, 1.0, 0.0}
+		:	kappa_mult_f_xi_kernel{
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = dofs,
+					.ld_dim = dofs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = eqs,
+					.ld_dim = dofs * eqs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = dofs,
+					.ld_dim = dofs * eqs
+				},
+				1.0,
+                0.0
+			}
+		,	kappa_mult_f_eta_kernel{
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = dofs,
+					.ld_dim = dofs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = eqs,
+					.ld_dim = eqs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = dofs,
+					.ld_dim = eqs
+				},
+				1.0,
+                0.0
+			}
+		,	mu_mult_s_kernel{
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = dofs,
+					.ld_dim = dofs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = eqs,
+					.ld_dim = eqs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = dofs,
+					.ld_dim = eqs
+				},
+				1.0,
+                0.0
+			}
 		{}
 
 	Mkl_jit_sample kappa_mult_f_xi_kernel{};
@@ -250,19 +343,90 @@ struct ADER_kernels_storage_t
 	{}
 
 	ADER_kernels_storage_t(const std::size_t dofs, const std::size_t eqs) 
-		:	q_L_conv_psi_1_kernel{dofs * eqs, 1, dofs, dofs, 1, eqs, 1.0, 0.0}
-        ,   q_R_conv_psi_0_kernel{dofs * eqs, 1, dofs, dofs, 1, eqs, 1.0, 0.0}
-        ,   f_rs_conv_w_kernel{1, eqs, dofs, dofs, eqs, eqs, 1.0, 0.0}
-		,	w_conv_s_kernel{1, eqs, dofs, dofs, eqs, eqs, 1.0, 0.0}
-        ,   ww_conv_s_kernel{1, eqs, dofs, dofs, eqs, eqs, 1.0, 0.0}
+		//:	q_L_conv_psi_1_xi_kernel{1, eqs, dofs, dofs, dofs*eqs, eqs, 1.0, 0.0}
+        //,   q_R_conv_psi_0_xi_kernel{1, eqs, dofs, dofs, dofs*eqs, eqs, 1.0, 0.0}
+		:	q_L_conv_psi_1_xi_kernel{
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = 1,
+					.cols = dofs,
+					.ld_dim = dofs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = eqs,
+					.ld_dim = dofs * eqs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = 1,
+					.cols = eqs,
+					.ld_dim = eqs
+				},
+				1.0,
+                0.0
+			}
+		,	q_R_conv_psi_0_xi_kernel{
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = 1,
+					.cols = dofs,
+					.ld_dim = dofs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = eqs,
+					.ld_dim = dofs * eqs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = 1,
+					.cols = eqs,
+					.ld_dim = eqs
+				},
+				1.0,
+                0.0
+			}
+		,	q_L_conv_psi_1_eta_kernel{
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = 1,
+					.cols = dofs,
+					.ld_dim = dofs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = eqs,
+					.ld_dim = eqs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = 1,
+					.cols = eqs,
+					.ld_dim = eqs
+				},
+				1.0,
+                0.0
+			}
+		,	q_R_conv_psi_0_eta_kernel{
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = 1,
+					.cols = dofs,
+					.ld_dim = dofs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = dofs,
+					.cols = eqs,
+					.ld_dim = eqs
+				},
+				Mkl_jit_sample::blas_sizes_t{
+					.rows = 1,
+					.cols = eqs,
+					.ld_dim = eqs
+				},
+				1.0,
+                0.0
+			}
 		{}
 
-	Mkl_jit_sample q_L_conv_psi_1_kernel{};
-    Mkl_jit_sample q_R_conv_psi_0_kernel{};
-    Mkl_jit_sample f_rs_conv_w_kernel{};
-
-    Mkl_jit_sample w_conv_s_kernel{};
-    Mkl_jit_sample ww_conv_s_kernel{};
+	Mkl_jit_sample q_L_conv_psi_1_xi_kernel{};
+    Mkl_jit_sample q_R_conv_psi_0_xi_kernel{};
+    Mkl_jit_sample q_L_conv_psi_1_eta_kernel{};
+    Mkl_jit_sample q_R_conv_psi_0_eta_kernel{};
 };
 
 class Parameters_t

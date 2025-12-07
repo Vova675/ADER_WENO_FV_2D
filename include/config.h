@@ -39,7 +39,7 @@ struct Primitive_variables_t
 };
 
 constexpr double pi = 3.1415926535897932384626433832795028841971;
-constexpr floating_point_t CFL_number = 0.4;
+constexpr floating_point_t CFL_number = 0.2;
 constexpr floating_point_t substance_gamma = 1.4;					
 constexpr floating_point_t gamma_minus_one = substance_gamma - 1.0;
 

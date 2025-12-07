@@ -22,12 +22,7 @@ public:
 	Array_t(const std::size_t size) noexcept
 		:	size_{size}
 	{
-		#ifdef USE_SIMPLE_IMPL_NOOPT
-		data_ = static_cast<floating_point_t*>(std::aligned_alloc(sizeof(floating_point_t), size_ * sizeof(floating_point_t)));
-		#endif
-		#ifdef USE_SIMPLE_IMPL_OPT
-		data_ = static_cast<floating_point_t*>(std::aligned_alloc(sizeof(floating_point_t), size_ * sizeof(floating_point_t)));
-		#endif
+		data_ = static_cast<floating_point_t*>(std::malloc(size_ * sizeof(floating_point_t)));
 		std::fill(data_, data_ + size_, static_cast<floating_point_t>(0.0));
 	}
 
@@ -38,12 +33,7 @@ public:
 	}
 
 	~Array_t(){
-		#ifdef USE_SIMPLE_IMPL_OPT
 		std::free(data_);
-		#endif
-		#ifdef USE_SIMPLE_IMPL_NOOPT
-		std::free(data_);
-		#endif
 		data_ = nullptr;
 		size_ = 0;
 	}

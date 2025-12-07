@@ -1,5 +1,5 @@
 all:
-	icpc -std=c++20 main.cpp -o main -Iinclude -qmkl -DUSE_GCC -DUSE_SIMPLE_IMPL_OPT -DUSE_DOUBLE -DUSE_IC_SIN -diag-disable=10441 -g -xHOST -O3 -mtune=native -lopenblas -fsanitize=address
+	icpc -std=c++20 main.cpp -o main -Iinclude -qmkl -DUSE_GCC -DUSE_BLAS -DUSE_DOUBLE -DUSE_IC_SIN -diag-disable=10441 -xHOST -O3 -mtune=native -lopenblas
 vortex:
 	icpc -std=c++20 main.cpp -o main -Iinclude -qmkl -DUSE_GCC -DUSE_BLAS -DUSE_DOUBLE -DUSE_IC_VORTEX -diag-disable=10441 -g -xHOST -O3 -mtune=native -lopenblas
 znd:

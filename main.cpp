@@ -86,7 +86,7 @@ Parameters_t set_parameters(){
 	constexpr std::size_t dofs = get_dofs(degree);
 	constexpr std::size_t eqs = 4;	
 
-	const Cells_amount_t inner_cells(20, 20);
+	const Cells_amount_t inner_cells(30, 30);
 	const Cells_amount_t interfaces_cells(inner_cells.x + 1, inner_cells.y + 1);
 
 	constexpr std::size_t cv_ghost_cells = dofs;	///dofs
@@ -231,7 +231,7 @@ int main(){
 	floating_point_t dt = 0.0;
 
 	set_cv_initial_conditions(cv_data, parameters);
-	//print_in_file(work_dir, cv_data, parameters, t);!!!
+	print_in_file(work_dir, cv_data, parameters, t);
 
 	Array_t w_data(get_disp(parameters.dims.w_dims));
 	Array_t q_data(get_disp(parameters.dims.q_dims));
@@ -270,7 +270,7 @@ int main(){
 		update(cv_data, cv_next_data, parameters);
 		t += dt;
 
-		//print_in_file(work_dir, cv_data, parameters, t);!!!
+		print_in_file(work_dir, cv_data, parameters, t);
 		std::printf("%.15lf, %.15lf\n",t, dt);
 	}
 

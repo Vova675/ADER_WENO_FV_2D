@@ -4,11 +4,76 @@
 #include <cstdio>
 #include <cstdlib>
 
+
+
 class Mkl_jit_sample
 {
 public:
 
+	struct blas_sizes_t{
+		std::size_t rows;
+		std::size_t cols;
+		std::size_t ld_dim;
+	};	
+
 	Mkl_jit_sample() = default;
+
+	Mkl_jit_sample(
+		blas_sizes_t A,
+		blas_sizes_t B,
+		blas_sizes_t C,
+		const floating_point_t alpha = 1.0, 
+		const floating_point_t beta = 0.0)
+		:	m{A.rows}
+		,	n{B.cols}
+		,	k{A.cols}
+		,	lda{A.ld_dim}
+		,	ldb{B.ld_dim}
+		,	ldc{C.ld_dim}
+		,	alpha{alpha}
+		, 	beta{beta}
+	{
+		assert(lda >= k);
+		assert(ldb >= n);
+		assert(ldc >= n);
+		#ifdef USE_MKL
+			mkl_jit_status_t creation_status = 
+				#ifdef USE_DOUBLE
+				mkl_jit_create_dgemm
+				#endif
+				#ifdef USE_FLOAT
+				mkl_jit_create_sgemm
+				#endif
+				(
+					&jitter,
+					MKL_ROW_MAJOR,
+					MKL_NOTRANS,
+					MKL_NOTRANS,
+					static_cast<MKL_INT>(m),
+					static_cast<MKL_INT>(n),
+					static_cast<MKL_INT>(k),
+					alpha,
+					static_cast<MKL_INT>(lda),
+					static_cast<MKL_INT>(ldb),
+					beta,
+					static_cast<MKL_INT>(ldc)
+				);
+
+			if (creation_status != MKL_JIT_SUCCESS) 
+			{
+				std::printf("bad creation_status\n");
+				exit(-1);
+			}
+
+			kernel = mkl_jit_get_dgemm_ptr(jitter);
+
+			if (kernel == nullptr) 
+			{
+				std::printf("bad kernel\n");
+				exit(-1);
+			}
+		#endif
+	}
 
 	Mkl_jit_sample(
 		const std::size_t m, const std::size_t n, const std::size_t k, 

@@ -117,7 +117,7 @@ public:
         nd_array_data_t q_R_array{q_R_conv_psi_0_data.get_ptr(), q_dims};
 
         ///Без Blas
-        for(std::size_t k0 = 0; k0 < params.dofs; k0++){
+        /*for(std::size_t k0 = 0; k0 < params.dofs; k0++){
             for(std::size_t k2 = 0; k2 < params.dofs; k2++){
                 for(std::size_t p1 = 0; p1 < params.dofs; p1++){
                     for(std::size_t k = 0; k < params.eqs; k++){
@@ -126,13 +126,13 @@ public:
                     }
                 }
             }
-        }
+        }*/
 
-        /*for(std::size_t k0 = 0; k0 < params.dofs; k0++){
+        for(std::size_t k0 = 0; k0 < params.dofs; k0++){
             for(std::size_t k2 = 0; k2 < params.dofs; k2++){
-                params.ADER_kernels.q_L_conv_psi_1_kernel.gemm(
-                    q_L_input_array.get_subarray({k0, 0, k2}).get_ptr(),
+                params.ADER_kernels.q_L_conv_psi_1_xi_kernel.gemm(
                     psi_1_array.get_ptr(),
+                    q_L_input_array.get_subarray({k0, 0, k2}).get_ptr(),
                     q_L_array.get_subarray({k0, k2}).get_ptr()
                     );
             }
@@ -140,40 +140,13 @@ public:
 
         for(std::size_t k0 = 0; k0 < params.dofs; k0++){
             for(std::size_t k2 = 0; k2 < params.dofs; k2++){
-                params.ADER_kernels.q_R_conv_psi_0_kernel.gemm(
-                    q_R_input_array.get_subarray({k0, 0, k2}).get_ptr(),
+                params.ADER_kernels.q_R_conv_psi_0_xi_kernel.gemm(
                     psi_0_array.get_ptr(),
+                    q_R_input_array.get_subarray({k0, 0, k2}).get_ptr(),
                     q_R_array.get_subarray({k0, k2}).get_ptr()
                     );
             }
-        }*/
-
-        ///Blas
-        /*Mkl_jit_sample Q_L_mult_psi_1_kernel{
-                params.dofs * params.eqs, 1, params.dofs, 
-                params.dofs, 1, params.eqs, 1.0, 0.0};
-        for(std::size_t k0 = 0; k0 < params.dofs; k0++){
-            for(std::size_t k2 = 0; k2 < params.dofs; k2++){
-                Q_L_mult_psi_1_kernel.gemm(
-                    q_L_input_array.get_subarray({k0, 0, k2}).get_ptr(),
-                    psi_1_array.get_ptr(),
-                    q_L_array.get_subarray({k0, k2}).get_ptr()
-                    );
-            }
-        }*/
-
-        /*Mkl_jit_sample Q_R_mult_psi_0_kernel{
-                params.dofs * params.eqs, 1, params.dofs, 
-                params.dofs, 1, params.eqs, 1.0, 0.0};
-        for(std::size_t k0 = 0; k0 < params.dofs; k0++){
-            for(std::size_t k2 = 0; k2 < params.dofs; k2++){
-                Q_L_mult_psi_1_kernel.gemm(
-                    q_R_input_array.get_subarray({k0, 0, k2}).get_ptr(),
-                    psi_0_array.get_ptr(),
-                    q_R_array.get_subarray({k0, k2}).get_ptr()
-                    );
-            }
-        }*/
+        }
 
         ///===============================calc f_rs_ws (jit version)===============================
         const std::size_t f_rs_dims[] = {params.dofs, params.dofs, params.eqs};
@@ -205,7 +178,6 @@ public:
                 }
             }
         }
-
     }
 
     void set_eta_terms_in_interfase(
@@ -228,7 +200,8 @@ public:
         nd_array_data_t q_L_array{q_L_conv_psi_1_data.get_ptr(), q_dims};
         nd_array_data_t q_R_array{q_R_conv_psi_0_data.get_ptr(), q_dims};
 
-        for(std::size_t k0 = 0; k0 < params.dofs; k0++){
+        ///Без Blas
+        /*for(std::size_t k0 = 0; k0 < params.dofs; k0++){
             for(std::size_t k1 = 0; k1 < params.dofs; k1++){
                 for(std::size_t p2 = 0; p2 < params.dofs; p2++){
                     for(std::size_t k = 0; k < params.eqs; k++){
@@ -236,6 +209,26 @@ public:
                         q_R_array[{k0, k1, k}] += q_R_input_array[{k0, k1, p2, k}] * psi_0_array[{p2}];
                     }
                 }
+            }
+        }*/
+
+        for(std::size_t k0 = 0; k0 < params.dofs; k0++){
+            for(std::size_t k1 = 0; k1 < params.dofs; k1++){
+                params.ADER_kernels.q_L_conv_psi_1_eta_kernel.gemm(
+                    psi_1_array.get_ptr(),
+                    q_L_input_array.get_subarray({k0, k1}).get_ptr(),
+                    q_L_array.get_subarray({k0, k1}).get_ptr()
+                    );
+            }
+        }
+
+        for(std::size_t k0 = 0; k0 < params.dofs; k0++){
+            for(std::size_t k1 = 0; k1 < params.dofs; k1++){
+                params.ADER_kernels.q_R_conv_psi_0_eta_kernel.gemm(
+                    psi_0_array.get_ptr(),
+                    q_R_input_array.get_subarray({k0, k1}).get_ptr(),
+                    q_R_array.get_subarray({k0, k1}).get_ptr()
+                    );
             }
         }
 
