@@ -122,14 +122,15 @@ void set_cv_initial_conditions(Array_t &cv_data, const Parameters_t &params)
 
 	#ifdef USE_IC_SIN
 	static const floating_point_t a = 0.5;
-	auto get_rho = [](const floating_point_t x, const floating_point_t y) -> floating_point_t { return 1.0 + a * std::sin(4 * pi * (x + y)); };
-	///auto get_rho = [](const floating_point_t x, const floating_point_t y) -> floating_point_t { return 1.0 + a * std::sin(4 * pi * x); };
+	///auto get_rho = [](const floating_point_t x, const floating_point_t y) -> floating_point_t { return 1.0 + a * std::sin(4 * pi * (x + y)); };
+	auto get_rho = [](const floating_point_t x, const floating_point_t y) -> floating_point_t { return 1.0 + a * std::sin(4 * pi * x); };
 	///auto get_rho = [](const floating_point_t x, const floating_point_t y) -> floating_point_t { return 1.0 + a * std::sin(4 * pi * y); };
 	for(std::size_t cell_num_x = 0; cell_num_x < params.inner_cells_amount.x; cell_num_x++){
 		for(std::size_t cell_num_y = 0; cell_num_y < params.inner_cells_amount.y; cell_num_y++){
 			const floating_point_t p = 1.0;
 			const floating_point_t u_x = 1.0;
-			const floating_point_t u_y = 1.0;
+			const floating_point_t u_y = 0.0;
+			//const floating_point_t u_y = 1.0;
 			for(std::size_t k1 = 0; k1 < params.dofs; k1++){
 				for(std::size_t k2 = 0; k2 < params.dofs; k2++){
 					const floating_point_t left_coord_cell_x = params.limits_x.first + cell_num_x * params.dx;
@@ -157,9 +158,6 @@ void set_cv_initial_conditions(Array_t &cv_data, const Parameters_t &params)
 	#ifdef USE_IC_SOD
 	for(std::size_t cell_num_x = 0; cell_num_x < params.inner_cells_amount.x; cell_num_x++){
 		for(std::size_t cell_num_y = 0; cell_num_y < params.inner_cells_amount.y; cell_num_y++){
-			const floating_point_t p = 1.0;
-			const floating_point_t u_x = 1.0;
-			const floating_point_t u_y = 1.0;
 			for(std::size_t k1 = 0; k1 < params.dofs; k1++){
 				for(std::size_t k2 = 0; k2 < params.dofs; k2++){
 					const floating_point_t left_coord_cell_x = params.limits_x.first + cell_num_x * params.dx;

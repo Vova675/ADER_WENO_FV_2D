@@ -247,13 +247,13 @@ public:
 				},
 				Mkl_jit_sample::blas_sizes_t{
 					.rows = dofs,
-					.cols = dofs * eqs,
+					.cols = eqs,
 					.ld_dim = dofs * eqs
 				},
 				Mkl_jit_sample::blas_sizes_t{
 					.rows = dofs,
-					.cols = dofs * eqs,
-					.ld_dim = dofs * eqs
+					.cols = eqs,
+					.ld_dim = eqs
 				},
 				1.0,
                 0.0

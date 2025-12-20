@@ -1,0 +1,29 @@
+nohup: ввод игнорируется
+=== Сборка: test=-DUSE_IC_SIN type=-DUSE_SIMPLE_IMPL_OPT ===
+test=-DUSE_IC_SIN; type=-DUSE_SIMPLE_IMPL_OPT; degree=1; grid=20; time=2.633719
+test=-DUSE_IC_SIN; type=-DUSE_SIMPLE_IMPL_OPT; degree=2; grid=20; time=8.250714
+=== Сборка: test=-DUSE_IC_SIN type=-DUSE_MKL ===
+test=-DUSE_IC_SIN; type=-DUSE_MKL; degree=1; grid=20; time=2.310227
+test=-DUSE_IC_SIN; type=-DUSE_MKL; degree=2; grid=20; time=7.407978
+=== Сборка: test=-DUSE_IC_SIN type=-DUSE_BLAS ===
+In file included from main.cpp:9:
+include/config.h:10:10: fatal error: 'cblas.h' file not found
+#include <cblas.h>
+         ^~~~~~~~~
+1 error generated.
+!!! Ошибка сборки, пропускаем эту конфигурацию
+
+=== Сборка: test=-DUSE_IC_SOD type=-DUSE_SIMPLE_IMPL_OPT ===
+test=-DUSE_IC_SOD; type=-DUSE_SIMPLE_IMPL_OPT; degree=1; grid=20; time=0.863904
+test=-DUSE_IC_SOD; type=-DUSE_SIMPLE_IMPL_OPT; degree=2; grid=20; time=1.221998
+=== Сборка: test=-DUSE_IC_SOD type=-DUSE_MKL ===
+test=-DUSE_IC_SOD; type=-DUSE_MKL; degree=1; grid=20; time=0.788252
+test=-DUSE_IC_SOD; type=-DUSE_MKL; degree=2; grid=20; time=1.390625
+=== Сборка: test=-DUSE_IC_SOD type=-DUSE_BLAS ===
+In file included from main.cpp:9:
+include/config.h:10:10: fatal error: 'cblas.h' file not found
+#include <cblas.h>
+         ^~~~~~~~~
+1 error generated.
+!!! Ошибка сборки, пропускаем эту конфигурацию
+

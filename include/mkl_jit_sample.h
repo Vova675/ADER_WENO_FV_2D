@@ -23,7 +23,9 @@ public:
 		blas_sizes_t B,
 		blas_sizes_t C,
 		const floating_point_t alpha = 1.0, 
-		const floating_point_t beta = 0.0)
+		const floating_point_t beta = 0.0,
+		const bool trans_a = false,
+		const bool trans_b = false)
 		:	m{A.rows}
 		,	n{B.cols}
 		,	k{A.cols}
@@ -32,6 +34,8 @@ public:
 		,	ldc{C.ld_dim}
 		,	alpha{alpha}
 		, 	beta{beta}
+		,   trans_a{trans_a}
+		,	trans_b{trans_b}
 	{
 		assert(lda >= k);
 		assert(ldb >= n);
@@ -154,7 +158,7 @@ public:
 			#ifdef USE_FLOAT
 			cblas_sgemm
 			#endif
-				(CblasRowMajor, CblasNoTrans, CblasNoTrans, m, n, k, alpha, a_ptr_to_gemm, lda, b_ptr_to_gemm, ldb, beta, c_ptr, ldc);
+				(CblasRowMajor, trans_a ? CblasTrans : CblasNoTrans, trans_b ? CblasTrans : CblasNoTrans, m, n, k, alpha, a_ptr_to_gemm, lda, b_ptr_to_gemm, ldb, beta, c_ptr, ldc);
 		#endif
 		#ifdef USE_SIMPLE_IMPL_NOOPT
 			for (std::size_t i = 0; i < m; ++i) {
@@ -198,6 +202,9 @@ private:
 
 	[[maybe_unused]] floating_point_t alpha = 0.0;
 	[[maybe_unused]] floating_point_t beta = 0.0;
+
+	[[maybe_unused]] bool trans_a = false;
+	[[maybe_unused]] bool trans_b = false;
 };
 
 

@@ -345,11 +345,11 @@ public:
 		assert(w_data.get_ptr() != nullptr);
 		assert(cv_data.get_ptr() != nullptr);
 		nd_array_data_t w_array{w_data.get_ptr(), params.dims.w_dims};
-		const std::size_t w_x_dims[] = {params.inner_cells_amount.x, 2 * params.cv_ghost_cells * params.inner_cells_amount.y, params.dofs, params.eqs};
+		const std::size_t w_x_dims[] = {params.inner_cells_amount.x, 2 * params.cv_ghost_cells + params.inner_cells_amount.y, params.dofs, params.eqs};
 		Array_t w_x_data(get_disp(w_x_dims));
 		nd_array_data_t w_x_array{w_x_data.get_ptr(), w_x_dims};
 		for(std::size_t cell_num_x = 0; cell_num_x < params.inner_cells_amount.x; cell_num_x++){
-			for(std::size_t cell_num_y = 0; cell_num_y < params.inner_cells_amount.y + 2 *  params.cv_ghost_cells; cell_num_y++){
+			for(std::size_t cell_num_y = 0; cell_num_y < params.inner_cells_amount.y + 2 * params.cv_ghost_cells; cell_num_y++){
 				set_solution_x(
 					w_x_array.get_ptr(),
 					cv_data.get_ptr(),
@@ -386,7 +386,7 @@ public:
 	{
 		const std::size_t stencil_amount = params.shift.get_stencil_amount();
 
-		const std::size_t w_x_dims[] = {params.inner_cells_amount.x, 2 * params.cv_ghost_cells * params.inner_cells_amount.y, params.dofs, params.eqs};
+		const std::size_t w_x_dims[] = {params.inner_cells_amount.x, 2 * params.cv_ghost_cells + params.inner_cells_amount.y, params.dofs, params.eqs};
 		nd_array_data_t w_x_array{w_x_data, w_x_dims};
 
 		const std::size_t R_dims[] = {stencil_amount, params.dofs, params.dofs};
@@ -486,7 +486,7 @@ public:
 		Array_t w_s_data(get_disp(w_s_dims));
 		nd_array_data_t w_s_array{w_s_data.get_ptr(), w_s_dims};
 
-		const std::size_t w_x_dims[] = {params.inner_cells_amount.x, 2 * params.cv_ghost_cells * params.inner_cells_amount.y, params.dofs, params.eqs};
+		const std::size_t w_x_dims[] = {params.inner_cells_amount.x, 2 * params.cv_ghost_cells + params.inner_cells_amount.y, params.dofs, params.eqs};
 		nd_array_data_t w_x_array{w_x_data, w_x_dims};
 
 		const std::size_t Sigma_dims[] = {params.dofs, params.dofs};
@@ -514,11 +514,13 @@ public:
 		
 		///Blas
 		for(std::size_t stencil_num = 0;stencil_num < stencil_amount;stencil_num++){
-			params.WENO_kernels.R_mult_w_x_kernel.gemm(
-				R_array.get_subarray({stencil_num}).get_ptr(),
-				w_x_array.get_subarray({cell_num_x, cell_num_y + params.cv_ghost_cells - params.shift.get_l(stencil_num)}).get_ptr(),
-				w_s_array.get_subarray({stencil_num}).get_ptr()
-				);
+			for(std::size_t p1 = 0; p1 < params.dofs; p1++){
+				params.WENO_kernels.R_mult_w_x_kernel.gemm(
+					R_array.get_subarray({stencil_num}).get_ptr(),
+					w_x_array.get_subarray({cell_num_x, cell_num_y + params.cv_ghost_cells - params.shift.get_l(stencil_num), p1}).get_ptr(),
+					w_s_array.get_subarray({stencil_num, p1}).get_ptr()
+					);
+			}
 		}
 
 		for(std::size_t p1 = 0; p1 < params.dofs; p1++){
@@ -536,6 +538,7 @@ public:
 			}*/
 
 		//for(std::size_t p1 = 0; p1 < params.dofs; p1++){
+			
 			for(std::size_t  stencil_num = 0; stencil_num < stencil_amount; stencil_num++){
 				for(std::size_t k = 0; k < params.eqs; k++){
 					for(std::size_t p2 = 0; p2 < params.dofs; p2++){

@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <cassert>
 #include <string>
+#include <chrono>
 
 ///using floating_point_t = double;
 #include "config.h"
@@ -81,16 +82,20 @@ char* make_dir(const Parameters_t &parameters){
 	return work_dir;
 }
 
-Parameters_t set_parameters(){
-	constexpr std::size_t degree = 2;
-	constexpr std::size_t dofs = get_dofs(degree);
-	constexpr std::size_t eqs = 4;	
+Parameters_t set_parameters(const std::size_t degree, const std::size_t inner_cells_amount){
+	//constexpr std::size_t degree = 2;
+	//constexpr std::size_t dofs = get_dofs(degree);
+	const std::size_t eqs = 4;	
+  const std::size_t dofs = get_dofs(degree);
 
-	const Cells_amount_t inner_cells(30, 30);
+	const Cells_amount_t inner_cells(inner_cells_amount, inner_cells_amount);
 	const Cells_amount_t interfaces_cells(inner_cells.x + 1, inner_cells.y + 1);
+ 
+  const std::size_t cv_ghost_cells = dofs;	///dofs
+	const std::size_t interfaces_ghost_cells = 1;
 
-	constexpr std::size_t cv_ghost_cells = dofs;	///dofs
-	constexpr std::size_t interfaces_ghost_cells = 1;
+	//constexpr std::size_t cv_ghost_cells = dofs;	///dofs
+	//constexpr std::size_t interfaces_ghost_cells = 1;
 	
 	constexpr std::pair<floating_point_t, floating_point_t> limits_x = {0.0, 1.0};
 	constexpr std::pair<floating_point_t, floating_point_t> limits_y = {0.0, 1.0};
@@ -211,9 +216,10 @@ void print_cv(const Array_t &cv_data, const Parameters_t &parameters){
 	std::printf("\n");
 }
 */
-int main(){
-	
-	const Parameters_t parameters = set_parameters();
+int main(int argc, char** argv){
+    
+	const auto start{std::chrono::steady_clock::now()};
+	const Parameters_t parameters = set_parameters(std::strtoull(argv[1], nullptr, 10), std::strtoull(argv[2], nullptr, 10));
 	const char* work_dir = make_dir(parameters);
 
 	///------------------Инициализация---------------------
@@ -231,7 +237,7 @@ int main(){
 	floating_point_t dt = 0.0;
 
 	set_cv_initial_conditions(cv_data, parameters);
-	print_in_file(work_dir, cv_data, parameters, t);
+	//print_in_file(work_dir, cv_data, parameters, t);
 
 	Array_t w_data(get_disp(parameters.dims.w_dims));
 	Array_t q_data(get_disp(parameters.dims.q_dims));
@@ -270,11 +276,12 @@ int main(){
 		update(cv_data, cv_next_data, parameters);
 		t += dt;
 
-		print_in_file(work_dir, cv_data, parameters, t);
-		std::printf("%.15lf, %.15lf\n",t, dt);
+		//print_in_file(work_dir, cv_data, parameters, t);
+		//std::printf("%.15lf, %.15lf\n",t, dt);
 	}
-
-	
+	const auto finish{std::chrono::steady_clock::now()};
+	const std::chrono::duration<double> elapsed_seconds{finish - start};
+	std::printf("%lf\n", elapsed_seconds.count());
 	
 	return 0;
 }
